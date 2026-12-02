@@ -1,0 +1,16 @@
+{
+  "name": "Central do Assinante Megalink",
+  "short_name": "Megalink",
+  "description": "Pague sua fatura, resolva problemas da internet e fale com a Megalink sem precisar ligar.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c88bc",
+  "theme_color": "#0c88bc",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
