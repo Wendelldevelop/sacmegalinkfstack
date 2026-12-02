@@ -596,6 +596,15 @@ body.big .content,body.big .modal{zoom:1.15}
 .demo-hint{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 12px;border:1.5px dashed var(--azul-200);background:var(--azul-50);border-radius:10px;font-size:13px;color:var(--marinho-2)}
 .demo-hint .i{color:#0b7db0;margin-top:1px}
 .wa-prev{background:#e7f8ec;border:1px solid #c9ecd3;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;line-height:1.55;color:var(--tinta)}
+.ag-dia{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--suave);margin:16px 0 6px}
+.ag-dia:first-of-type{margin-top:4px}
+.ag-it{display:flex;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--borda);border-radius:12px;margin-bottom:6px}
+.ag-it.meu{border-color:var(--azul-200);background:var(--azul-50)}
+.ag-h{font-weight:700;font-size:13px;color:#0a6fa0;width:92px;flex:none;font-variant-numeric:tabular-nums}
+.ag-it .tx{flex:1;min-width:0}.ag-it b{display:block;font-size:14px}.ag-it small{font-size:12.5px;color:var(--texto)}
+.ag-t{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.chip:disabled small{color:var(--bad)}
+@media (max-width:520px){.ag-it{flex-wrap:wrap}.ag-t{flex-direction:row;align-items:center}}
 /* ===== responsivo ===== */
 @media (max-width:1100px){
   .g4,.qa{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -792,6 +801,8 @@ const voltaCurta=()=>volta().replace(/^hoje, /,'');
 function proxManut(){const d=diasAtras(-1);return {txt:`${DIAS[d.getDay()]}, ${ddmm(d)}, das 01h às 04h`,dia:ddmm(d)}}
 const mesNome=f=>f.ref.split('/')[0].toLowerCase();
 
+const HORARIOS=['08:00 às 10:00','10:00 às 12:00','13:00 às 15:00','15:00 às 17:00','17:00 às 19:00'];
+const TECNICOS=[['Carlos Silva','0231'],['Ana Rocha','0187'],['Marcos Lima','0254']];
 /* ---------------- dados (demonstração — virão da API do ERP) ---------------- */
 function estadoInicial(){
   const h=hoje(),ini=mesesDe(h,-8),fim=mesesDe(ini,12),fat=gerarFaturas(),a1=diasAtras(8),a2=diasAtras(78),a2b=diasAtras(77),pr=(d,n)=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${n}`;
@@ -820,7 +831,7 @@ function estadoInicial(){
   ],
   pref:{fatura:{wa:1,email:1,sms:0},lembrete:{wa:1,email:0,sms:0},pago:{wa:1,email:1,sms:0},manut:{wa:1,email:0,sms:1},chamado:{wa:1,email:1,sms:0}},
   demo:{vencida:false,offline:false,manut:false,falha:false,open:false},
-  avisarVolta:false, visita:null, pagosInformados:[],
+  avisarVolta:false, visita:null, agenda:agendaBase(), pagosInformados:[],
   testes:[{d:ddmm(diasAtras(4))+' 21:14',down:571,up:309,ping:5},{d:ddmm(diasAtras(12))+' 08:02',down:590,up:311,ping:4},{d:ddmm(diasAtras(30))+' 19:40',down:563,up:302,ping:6}],
   offline7:[0,0,12,0,0,0,0], nps:{nota:null,mot:[],fase:'pergunta'},
   aparelhos:[['TV da sala','tv','5 GHz',62,'Streaming em 4K'],['Notebook do Wendell','laptop','5 GHz',21,'Chamada de vídeo'],['Celular do Wendell','devices','5 GHz',9,''],['Videogame','tv','Cabo',5,''],['Celular (convidado)','devices','2,4 GHz',2,''],['Impressora','laptop','2,4 GHz',0,''],['Lâmpada inteligente','devices','2,4 GHz',0,''],['Smart speaker','devices','2,4 GHz',1,''],['Tablet','devices','5 GHz',0,'']].map(([n,i,b,u,o])=>({n,i,b,u,o})),
@@ -1276,7 +1287,7 @@ function vDemo(){if(!CFG.demo)return '';const d=S.demo,cam=!!(S.visita&&S.visita
   const it=[['pend','Contrato para aceitar','Tela de aceite ao entrar',pendentes().length>0],['vencida','Fatura vencida','Internet suspensa, PIX e desbloqueio',d.vencida],['offline','Internet fora do ar','Diagnóstico e pedido de contato',d.offline],['falha','Falha no bairro','Aviso com previsão de volta',d.falha],['caminho','Técnico a caminho','Identificação com código',cam],['manut','Manutenção programada','Aviso antes da manutenção',d.manut]];
   return `<div class="demo">${d.open?`<div class="demo-p" role="dialog" aria-label="Modo demonstração"><div class="row"><h5>Modo demonstração</h5><button class="x" data-a="demoT" aria-label="Fechar">${ic('x','sm')}</button></div><p>Ligue uma situação e veja como a central reage. Dá para combinar mais de uma.</p>
   ${it.map(([k,t,x,on])=>`<label><span class="dt"><b>${t}</b><small>${x}</small></span><span class="sw"><input type="checkbox" data-c="demo" data-k="${k}" ${on?'checked':''}><span></span></span></label>`).join('')}
-  <div class="demo-acts"><button class="btn btn-s btn-sm" data-a="demoReset">${ic('refresh','sm')}Restaurar dados</button><button class="btn btn-g btn-sm" data-a="logout">${ic('out','sm')}Ver a entrada</button></div></div>`:''}
+  <div class="demo-acts"><button class="btn btn-s btn-sm" data-a="agendaTec">${ic('cal','sm')}Agenda do técnico</button><button class="btn btn-s btn-sm" data-a="demoReset">${ic('refresh','sm')}Restaurar dados</button><button class="btn btn-g btn-sm" data-a="logout">${ic('out','sm')}Ver a entrada</button></div></div>`:''}
   <button class="demo-b" data-a="demoT" aria-label="Modo demonstração" aria-expanded="${d.open}">${ic('spark','sm')}<span>Demonstração</span></button></div>`}
 
 /* ================= ACEITE DE CONTRATO ================= */
@@ -1369,10 +1380,11 @@ function vAceite(){const pend=pendentes(),temPriv=pend.some(a=>a.id==='priv');
 
 /* ================= REDUÇÃO DE ATENDIMENTO ================= */
 function cardVisita(){const v=S.visita;if(!v)return '';
+  if(v.status==='aguardando')return `<div class="card mt" style="border-color:var(--azul-200)"><div class="visita"><div class="st-ic" style="background:var(--azul-50);color:var(--azul)">${ic('wrench','lg')}</div><div class="tx"><b style="font-size:16px">Chamado encaminhado ao técnico</b><p style="font-size:15px;font-weight:600;margin-top:2px">Aguarde o contato: ${v.ate}</p><p class="small muted">Técnico ${v.tec} · protocolo ${v.proto}</p><p class="hint">Ele vai ligar para combinar o dia e o horário da visita.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-s btn-sm" data-a="falar" data-v="Sobre o chamado ${v.proto}, encaminhado ao técnico.">${ic('msg','sm')}Falar com a gente</button></div></div></div>`;
   if(v.status==='caminho')return `<div class="card mt" style="border-color:var(--azul-200);background:linear-gradient(90deg,var(--azul-50),#fff 60%)"><div class="visita"><div class="st-ic" style="background:var(--azul);color:#fff">${ic('truck','lg')}</div><div class="tx"><b style="font-size:16px">O técnico está a caminho</b><p class="small muted">Chega em cerca de 25 minutos · protocolo ${v.proto}</p><div class="bar" style="margin-top:10px;max-width:360px"><i style="width:70%"></i></div></div><button class="btn btn-p btn-sm" data-a="whats" data-v="Estou aguardando o técnico do protocolo ${v.proto}.">${ic('msg','sm')}Falar com o técnico</button></div>
   <div class="tec"><div class="av" style="width:46px;height:46px;border-radius:50%;font-size:16px">CS</div><div class="tx"><b>Carlos Silva</b><small>Técnico Megalink · matrícula 0231 · moto com logo Megalink</small></div><div class="cod"><small>Código da visita</small><b>4821</b></div></div>
   <p class="hint" style="margin-top:8px">${ic('shield','sm')} Por segurança, o técnico vai dizer este código ao chegar. Se não bater, não abra a porta e fale com a gente.</p></div>`;
-  return `<div class="card mt"><div class="visita"><div class="st-ic" style="background:var(--azul-50);color:var(--azul)">${ic('cal','lg')}</div><div class="tx"><b style="font-size:16px">Visita técnica agendada</b><p class="small muted">${v.dia} · ${v.per} · protocolo ${v.proto}</p><p class="hint">Avisamos no WhatsApp quando o técnico sair para a sua casa.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-s btn-sm" data-a="visitaReag">Reagendar</button><button class="btn btn-g btn-sm" data-a="visitaCanc">Cancelar visita</button><button class="btn btn-g btn-sm" data-a="naoVeio">O técnico não veio</button></div></div></div>`}
+  return `<div class="card mt"><div class="visita"><div class="st-ic" style="background:var(--azul-50);color:var(--azul)">${ic('cal','lg')}</div><div class="tx"><b style="font-size:16px">Visita técnica agendada</b><p style="font-size:15px;font-weight:600;margin-top:2px">${(()=>{const dd=v.dia.split('/');return DIAS[new Date(+dd[2],dd[1]-1,+dd[0]).getDay()]})()}, ${v.dia} · ${v.hora||v.per}</p><p class="small muted">Técnico ${v.tec||'Carlos Silva'} · protocolo ${v.proto}</p><p class="hint">Avisamos no WhatsApp quando o técnico sair para a sua casa.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-s btn-sm" data-a="visitaReag">Pedir outro horário</button><button class="btn btn-g btn-sm" data-a="visitaCanc">Cancelar visita</button><button class="btn btn-g btn-sm" data-a="naoVeio">O técnico não veio</button></div></div></div>`}
 
 function cardAparelhos(){const ls=[...S.aparelhos].sort((a,b)=>b.u-a.u),top=ls[0],vis=S.ui.todosAp?ls:ls.slice(0,5);
   return `<div class="card mt"><div class="card-h"><h3>Aparelhos conectados</h3><span class="small muted">${S.aparelhos.length} conectados agora</span></div>
@@ -1538,7 +1550,7 @@ async function diag(){
   const v=vencida();let r='';
   if(c==='bloqueada')r=`<div class="alert bad" style="margin:16px 0 0">${ic('lock')}<div><b>Encontramos a causa: fatura de ${v.ref} vencida</b><p>Pague com PIX e a conexão volta em segundos.</p><div class="acts"><button class="btn btn-d btn-sm" data-a="pagar" data-v="${v.id}">Pagar com PIX</button><button class="btn btn-s btn-sm" data-a="desbloqueio">Desbloqueio de confiança</button></div></div></div>`;
   else if(c==='falha')r=`<div class="alert warn" style="margin:16px 0 0">${ic('alert')}<div><b>Encontramos a causa: falha na rede do seu bairro</b><p>Não é no seu roteador nem na sua casa. A equipe já está consertando e a previsão de volta é ${volta()}. Não precisa entrar em contato.</p><div class="acts">${S.avisarVolta?'<span class="bd ok">Você será avisado no WhatsApp</span>':`<button class="btn btn-p btn-sm" data-a="avisarVolta">${ic('bell','sm')}Me avise quando voltar</button>`}</div></div></div>`;
-  else if(c==='offline')r=`<div class="alert bad" style="margin:16px 0 0">${ic('alert')}<div><b>O sinal da fibra não está chegando ao seu roteador</b><p>Provável rompimento ou dobra no cabo. Isso precisa de um técnico — o resultado do diagnóstico já vai na mensagem.</p><div class="acts"><button class="btn btn-d btn-sm" data-a="agendar" data-v="sem internet, diagnóstico da Central sem sinal da fibra (LOS)">${ic('msg','sm')}Pedir contato do suporte técnico</button></div></div></div>`;
+  else if(c==='offline')r=`<div class="alert bad" style="margin:16px 0 0">${ic('alert')}<div><b>O sinal da fibra não está chegando ao seu roteador</b><p>Provável rompimento ou dobra no cabo. Isso precisa de um técnico. Deixe uma mensagem: o chamado vai para o técnico com o diagnóstico, e ele entra em contato para combinar a visita.</p><div class="acts"><button class="btn btn-d btn-sm" data-a="agendar" data-v="Sem internet — sem sinal da fibra (LOS), diagnóstico da Central">${ic('wrench','sm')}Encaminhar ao técnico</button></div></div></div>`;
   else r=`<div class="alert info" style="margin:16px 0 0">${ic('check')}<div><b>Está tudo certo com a sua conexão</b><p>Se algum aparelho está lento, teste a velocidade perto do roteador usando a rede 5 GHz.</p><div class="acts"><button class="btn btn-p btn-sm" data-a="speed">Testar velocidade</button><button class="btn btn-s btn-sm" data-a="chamado">Ainda tenho problema</button></div></div></div>`;
   $('#dr').innerHTML=r;
 }
@@ -1600,7 +1612,26 @@ function abrirWa(num,txt,titulo){const url=`https://wa.me/${num}?text=${encodeUR
   M(titulo||'Mensagem para o WhatsApp',`<p class="muted" style="margin-bottom:12px">Fora da demonstração, o WhatsApp da Megalink abre direto com esta mensagem pronta. Aqui mostramos antes, para ninguém enviar nada sem querer.</p><div class="wa-prev">${esc(txt).replace(/\n/g,'<br>')}</div>`,
   `<button class="btn btn-s" data-a="close">Fechar</button><a class="btn btn-p" href="${url}" target="_blank" rel="noopener" data-a="close">${ic('msg','sm')}Abrir no WhatsApp</a>`)}
 function formCh(assunto){falar(assunto,setorDe(assunto))}
-function agendar(assunto){falar(`Preciso de visita técnica: ${assunto}`,'tecnico')}
+function diasVisita(q){const r=[],d=hoje();d.setDate(d.getDate()+1);while(r.length<q){if(d.getDay()!==0)r.push({k:fdata(d),w:DIAS[d.getDay()].slice(0,3),d:ddmm(d),t:d.getTime()});d.setDate(d.getDate()+1)}return r}
+function agendaBase(){const ds=diasVisita(6),cl=[['Maria Oliveira','Centro','Roteador sem sinal'],['João Pereira','Vila Arens','Internet lenta à noite'],['Patrícia Souza','Eloy Chaves','Instalação de ponto extra'],['Roberto Alves','Anhangabaú','Sem internet (LOS)'],['Fernanda Costa','Medeiros','Troca de roteador'],['Luiz Martins','Vila Rami','Cabo rompido na rua']];
+  return cl.map((c,i)=>({proto:'2026'+String(70000+i*137),dia:ds[i%4].k,t:ds[i%4].t,hora:HORARIOS[(i*2)%HORARIOS.length],cliente:c[0],bairro:c[1],assunto:c[2],tec:TECNICOS[i%3][0],status:'Confirmado',meu:false}))}
+function agendar(assunto,reag){S.ui.agAss=assunto;
+  M(reag?'Pedir outro horário':'Encaminhar ao técnico',`<div class="note" style="margin-bottom:16px">${ic('wrench')}<span><b>${esc(assunto)}</b><br>Deixe sua mensagem. O chamado vai para o técnico, que entra em contato para combinar o dia e o horário da visita.</span></div>
+  <form class="form" id="fAg">
+    <div><label class="lbl" for="agM">Sua mensagem para o técnico</label><textarea class="inp" id="agM" required placeholder="Ex.: a luz vermelha acendeu ontem à noite. Prefiro visita à tarde; o interfone está quebrado.">${reag?'Preciso mudar o horário da visita. ':''}</textarea></div>
+    <div><label class="lbl" for="agT">Telefone para o técnico ligar</label><input class="inp" id="agT" value="${esc(S.user.tel)}"></div>
+    <button class="btn btn-p btn-b">${ic('wrench','sm')}Encaminhar ao técnico</button>
+  </form>`)}
+function salvarAgenda(){const a=S.ui.agAss,msg=($('#agM')||{}).value.trim(),n=new Date(),tec=TECNICOS[0],lim=new Date(n.getTime()+2*36e5),ate=(n.getHours()>=18||n.getHours()<7)?'amanhã, a partir das 8h':(lim.getHours()>=19?'hoje, até as 19h':'hoje, até as '+fhora(lim));
+  if(S.visita){const old=S.atend.find(x=>x.proto===S.visita.proto);if(old&&old.status!=='Concluído'){old.status='Substituído';old.et.push(['Cliente pediu novo contato',`${ddmm(n)} · ${fhora(n)}`,1])}S.agenda=S.agenda.filter(x=>!x.meu)}
+  const p=addAtend(a,'Aguardando contato',[['Chamado aberto com o diagnóstico da Central',`${ddmm(n)} · ${fhora(n)}`,1],[`Encaminhado ao técnico ${tec[0]}`,`${ddmm(n)} · ${fhora(n)}`,1],['Técnico entra em contato para combinar a visita',ate,0],['Visita técnica','',0],['Concluído','',0]]);
+  S.visita={proto:p,assunto:a,status:'aguardando',tec:tec[0],ate,msg};
+  S.agenda.push({proto:p,dia:fdata(n),t:hoje().getTime()-1,hora:'A combinar',cliente:S.user.nome,bairro:bairro(),assunto:a,tec:tec[0],status:'Aguardando contato',meu:true,obs:msg});
+  S.notifs.unshift({t:'Chamado encaminhado ao técnico',s:'Aguarde o contato para combinar a visita',ic:'wrench',n:1});render();
+  M('Chamado encaminhado',feito('Encaminhado ao técnico',`O técnico <b>${tec[0]}</b> recebeu sua mensagem e vai entrar em contato <b>${ate}</b> para combinar o dia e o horário da visita.`,protoBox(p)+'<p class="tiny muted" style="margin-top:12px">Você acompanha em Suporte › Meus atendimentos.</p>'),CFG.demo?`<button class="btn btn-s" data-a="agendaTec">${ic('cal','sm')}Ver agenda do técnico</button>${btnOk}`:btnOk)}
+function agendaTec(){const ls=[...S.agenda].sort((a,b)=>a.t-b.t||HORARIOS.indexOf(a.hora)-HORARIOS.indexOf(b.hora)),dias=[...new Set(ls.map(a=>a.dia))];
+  M('Agenda do técnico',`<p class="small muted" style="margin-bottom:12px">Visão da equipe Megalink (demonstração). Os chamados encaminhados pela Central entram aqui com a mensagem do cliente e o diagnóstico; a equipe liga e define o horário.</p>
+  ${dias.map(d=>{const dd=d.split('/');return `<div class="ag-dia">${DIAS[new Date(+dd[2],dd[1]-1,+dd[0]).getDay()]}, ${d}</div>${ls.filter(a=>a.dia===d).map(a=>`<div class="ag-it ${a.meu?'meu':''}"><div class="ag-h">${a.hora.replace(' às ','–')}</div><div class="tx"><b>${esc(a.cliente)} · ${esc(a.bairro)}</b><small>${esc(a.assunto)} · protocolo ${a.proto}${a.obs?' · “'+esc(a.obs)+'”':''}</small></div><div class="ag-t"><span class="bd ${a.meu?'info':'ok'}">${a.status}</span><small>${a.tec}</small></div></div>`).join('')}`}).join('')}`,btnOk,'lg')}
 
 /* ---------- plano / solicitações ---------- */
 function trocaPlano(id){const p=S.planos.find(x=>x.id===id),up=p.valor>S.plano.valor;
@@ -1675,7 +1706,8 @@ const A={
   ajSim:v=>{S.ui.ajFeito[v]='sim';atualizaAjuda();toast('Que bom! Obrigado pelo retorno')},
   ajNao:v=>{S.ui.ajFeito[v]='nao';atualizaAjuda();const a=AJUDA.find(x=>x.id===v);formCh('Dúvida: '+a.t)},
   ajAcao:v=>{const [a,arg]=v.split('|');A[a]&&A[a](arg)},
-  visitaReag:()=>falar(`Quero reagendar a visita técnica (protocolo ${S.visita.proto}, ${S.visita.dia})`,'tecnico'),
+  visitaReag:()=>agendar(S.visita.assunto,true),
+  agendaTec:()=>agendaTec(),
   visitaCanc:()=>falar(`Quero cancelar a visita técnica (protocolo ${S.visita.proto}, ${S.visita.dia})`,'tecnico'),
   avaliar:v=>avaliar(v,0),
   nota:v=>{const [pr,n]=v.split('|');avaliar(pr,+n)},
@@ -1770,7 +1802,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.c==='mfa'){S.mfa=t.checked;toast(t.checked?'Verificação em duas etapas ativada':'Verificação em duas etapas desativada','shield')}
   if(t.dataset.c==='pref'){S.pref[t.dataset.k][t.dataset.ch]=t.checked?1:0;toast('Preferência salva')}
   if(t.dataset.c==='demo'&&t.dataset.k==='pend'){S.aceites.forEach(a=>{if(t.checked){a.pend=true;a.sessao=false;a.aceito=null}else if(a.pend){a.pend=false;a.aceito=regAceite()}});Object.assign(S.ui,{acAdiado:false});render();window.scrollTo(0,0);return}
-  if(t.dataset.c==='demo'&&t.dataset.k==='caminho'){if(!S.visita){const n=new Date(),dd=fdata(n);const p=addAtend('Sem internet — luz LOS vermelha','Visita agendada',[['Atendimento aberto pela equipe, com diagnóstico',`${pad(n.getDate())}/${pad(n.getMonth()+1)} · ${fhora(n)}`,1],[`Visita técnica agendada: ${dd}, Tarde (13h às 18h)`,'',1],['Técnico a caminho','',0],['Concluído','',0]]);S.visita={proto:p,dia:dd,per:'Tarde (13h às 18h)',assunto:'Sem internet — luz LOS vermelha',status:'agendada'}}
+  if(t.dataset.c==='demo'&&t.dataset.k==='caminho'){if(!S.visita){const n=new Date(),dd=fdata(n);const p=addAtend('Sem internet — luz LOS vermelha','Visita agendada',[['Chamado aberto com o diagnóstico da Central',`${pad(n.getDate())}/${pad(n.getMonth()+1)} · ${fhora(n)}`,1],[`Na agenda do técnico: ${dd}, 13:00 às 15:00`,'técnico Carlos Silva',1],['Técnico a caminho','',0],['Concluído','',0]]);S.visita={proto:p,dia:dd,per:'13:00 às 15:00',hora:'13:00 às 15:00',tec:'Carlos Silva',assunto:'Sem internet — luz LOS vermelha',status:'agendada'};S.agenda.push({proto:p,dia:dd,t:hoje().getTime(),hora:'13:00 às 15:00',cliente:S.user.nome,bairro:bairro(),assunto:'Sem internet — luz LOS vermelha',tec:'Carlos Silva',status:'Em rota',meu:true})}
     S.visita.status=t.checked?'caminho':'agendada';const at=S.atend.find(x=>x.proto===S.visita.proto);if(at){at.status=t.checked?'Técnico a caminho':'Visita agendada';const e=at.et.find(x=>x[0]==='Técnico a caminho');if(e){e[2]=t.checked?1:0;e[1]=t.checked?'agora':''}}
     if(t.checked)S.notifs.unshift({t:'Técnico a caminho',s:'Carlos chega em cerca de 25 minutos',ic:'truck',n:1});render();return}
   if(t.dataset.c==='demo'&&t.dataset.k==='falha'&&!t.checked)S.avisarVolta=false;
@@ -1799,9 +1831,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     M('Comprovante recebido',feito('Recebemos seu comprovante',`Conferimos em até 1 dia útil e avisamos no WhatsApp.${eraBloq?'<br><b style="color:var(--ok)">Sua internet já foi liberada enquanto conferimos.</b>':''}`,protoBox(p)),btnOk);render();return}
   if(f.id==='fPri1'){primeiro(2);return}
   if(f.id==='fPri3'){fechar();toast('Acesso criado! Entre com seu usuário e a nova senha.','shield');const u=$('#lu');if(u)u.value='wendell';return}
-  if(f.id==='fContato'){const sk=document.querySelector('#ctS .on').dataset.k,nm=SETORES.find(x=>x[0]===sk)[2],via=document.querySelector('#ctC .on').textContent,hr=document.querySelector('#ctH .on').textContent,desc=$('#ctD').value.trim(),n=new Date(),ate=fhora(new Date(n.getTime()+2*36e5));
+  if(f.id==='fContato'){const sk=document.querySelector('#ctS .on').dataset.k,nm=SETORES.find(x=>x[0]===sk)[2],via=document.querySelector('#ctC .on').textContent,hr=document.querySelector('#ctH .on').textContent,desc=$('#ctD').value.trim(),n=new Date(),lim=new Date(n.getTime()+2*36e5),ate=(n.getHours()>=18||n.getHours()<7)?'amanhã, a partir das 8h':(lim.getHours()>=19?'hoje, até as 19h':'hoje, até as '+fhora(lim));
     const p=addAtend(`Pedido de contato · ${nm}`,'Aguardando contato',[['Pedido enviado: “'+esc(desc.slice(0,80))+(desc.length>80?'…':'')+'”',`${pad(n.getDate())}/${pad(n.getMonth()+1)} · ${fhora(n)}`,1],[`Equipe de ${nm} analisando`,`retorno até ${ate}`,0],[`A Megalink entra em contato por ${via}`,'',0],['Resolvido','',0]]);
     M('Pedido de contato enviado',feito('Recebemos sua mensagem',`A equipe de <b>${nm}</b> vai te chamar por <b>${via}</b>${hr!=='Qualquer'?' no período da '+hr.toLowerCase():''}, até as ${ate}.`,protoBox(p)+'<p class="tiny muted" style="margin-top:12px">Você acompanha em Suporte › Meus atendimentos.</p>'),btnOk);render();return}
+  if(f.id==='fAg'){salvarAgenda();return}
   if(f.id==='fCod'){fechar();toast('Senha redefinida. Já pode entrar.','shield');return}
 });
 window.addEventListener('hashchange',()=>{S.ui.bell=false;render();window.scrollTo(0,0)});
