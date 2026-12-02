@@ -1,7 +1,7 @@
 // Central do Assinante Megalink: guarda a central para abrir rápido e funcionar mesmo com a internet instável.
 // Busca sempre a versão mais nova primeiro; usa a cópia guardada só se estiver sem conexão.
-const VERSAO = 'megalink-central-v1';
-const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png'];
+const VERSAO = 'megalink-central-v2';
+const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './logo-branco.png', './logo-marinho.png', './favicon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
